@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroPrice Connect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <header>
+        <div class="logo">
+            <h1><em>AgroPrice Connect</em></h1>
+            <p>Empowering Farmers with Real-Time Market Prices</p>
+        </div>
+        <nav class="desktop-menu">
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#check-prices">Check Prices</a></li>
+                <li><a href="#crops">Crops</a></li>
+                <li><a href="#marketplace">Marketplace</a></li>
+                <li><a href="#gov-shops">Govt Shops</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <select id="language-switcher">
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="te">Telugu</option>
+                <option value="ta">Tamil</option>
+                <option value="mr">Marathi</option>
+                <option value="kn">Kannada</option>
+                <option value="pa">Punjabi</option>
+            </select>
+            <button class="btn btn-outline" id="login-btn">Login / Register</button>
+            <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <nav class="mobile-menu hidden" id="mobile-menu">
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#check-prices">Check Prices</a></li>
+            <li><a href="#crops">Crops</a></li>
+            <li><a href="#marketplace">Marketplace</a></li>
+            <li><a href="#gov-shops">Govt Shops</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero" style="background-image: url('assets/hero_bg.png');">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title"><em>AgroPrice Connect</em></h1>
+            <p class="hero-tagline" id="hero-tagline">Empowering Farmers with Real-Time Market Prices</p>
+            <a href="#check-prices" class="btn btn-primary btn-large">Check Prices Now</a>
+        </div>
+    </section>
+
+    <!-- Homepage Search Section -->
+    <section id="check-prices" class="search-section section-padding">
+        <div class="container">
+            <h2 class="section-title">Check Real-Time Crop Prices</h2>
+            <form id="price-check-form" class="price-form card">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="state">Select State</label>
+                        <select id="state" required>
+                            <option value="">-- Select State --</option>
+                            <option value="maharashtra">Maharashtra</option>
+                            <option value="punjab">Punjab</option>
+                            <option value="karnataka">Karnataka</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="region">Select Region/District</label>
+                        <select id="region" required disabled>
+                            <option value="">-- Select Region --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="crop">Select Crop</label>
+                        <select id="crop" required disabled>
+                            <option value="">-- Select Crop --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="variety">Select Variety</label>
+                        <select id="variety" required disabled>
+                            <option value="">-- Select Variety --</option>
+                        </select>
+                    </div>
+                    <div class="form-group quantity-box">
+                        <label for="quantity">Quantity</label>
+                        <div class="quantity-input-group">
+                            <input type="number" id="quantity" min="1" value="1" required>
+                            <select id="unit">
+                                <option value="quintal">Quintal</option>
+                                <option value="kg">KG</option>
+                                <option value="ton">Ton</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions mt-4 text-center">
+                    <button type="submit" class="btn btn-primary btn-large">Check Price</button>
+                </div>
+            </form>
+
+            <!-- Price Result Page -->
+            <div id="price-results" class="results-container hidden mt-5">
+                <h3 class="results-title text-center">Market Price Results</h3>
+                <div class="results-grid mt-4">
+                    <div class="details-card card">
+                        <h4>Your Selection</h4>
+                        <ul class="details-list" id="selection-details">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+                    
+                    <div class="price-cards-grid">
+                        <div class="price-card gov-price card">
+                            <h5>Govt Shop Price</h5>
+                            <div class="price-value highlight-green" id="res-gov-price">₹--</div>
+                        </div>
+                        <div class="price-card private-price card">
+                            <h5>Private Price</h5>
+                            <div class="price-value" id="res-priv-price">₹--</div>
+                        </div>
+                        <div class="price-card highest-price card">
+                            <h5>Highest Available</h5>
+                            <div class="price-value" id="res-high-price">₹--</div>
+                        </div>
+                        <div class="price-card lowest-price card">
+                            <h5>Lowest Available</h5>
+                            <div class="price-value highlight-red" id="res-low-price">₹--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container card mt-4">
+                    <canvas id="priceChart"></canvas>
+                </div>
+
+                <div class="action-buttons mt-4 text-center">
+                    <button class="btn btn-secondary btn-large" id="contact-buyer-btn">Contact Buyer</button>
+                    <button class="btn btn-outline btn-large" id="reset-search">New Search</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crop Image Section -->
+    <section id="crops" class="crop-gallery section-padding bg-light">
+        <div class="container">
+            <h2 class="section-title text-center">Common Crops</h2>
+            <div class="crop-grid mt-4">
+                <div class="crop-item card" onclick="document.getElementById('check-prices').scrollIntoView()">
+                    <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&q=80&w=400&h=300" alt="Wheat">
+                    <h4>Wheat</h4>
+                </div>
+                <div class="crop-item card" onclick="document.getElementById('check-prices').scrollIntoView()">
+                    <img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=400&h=300" alt="Rice">
+                    <h4>Rice</h4>
+                </div>
+                <div class="crop-item card" onclick="document.getElementById('check-prices').scrollIntoView()">
+                    <img src="https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?auto=format&fit=crop&q=80&w=400&h=300" alt="Jowar">
+                    <h4>Jowar</h4>
+                </div>
+                <div class="crop-item card" onclick="document.getElementById('check-prices').scrollIntoView()">
+                    <img src="https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&q=80&w=400&h=300" alt="Maize">
+                    <h4>Maize</h4>
+                </div>
+                <div class="crop-item card" onclick="document.getElementById('check-prices').scrollIntoView()">
+                    <img src="https://images.unsplash.com/photo-1502470557476-85cc74e92a29?auto=format&fit=crop&q=80&w=400&h=300" alt="Cotton">
+                    <h4>Cotton</h4>
+                </div>
+                <div class="crop-item card" onclick="document.getElementById('check-prices').scrollIntoView()">
+                    <img src="https://images.unsplash.com/photo-1596434407005-cb62dcc471d8?auto=format&fit=crop&q=80&w=400&h=300" alt="Sugarcane">
+                    <h4>Sugarcane</h4>
+                </div>
+                <div class="crop-item card" onclick="document.getElementById('check-prices').scrollIntoView()">
+                    <img src="https://images.unsplash.com/photo-1585255474668-52210eb70a8d?auto=format&fit=crop&q=80&w=400&h=300" alt="Pulses">
+                    <h4>Pulses</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marketplace Section -->
+    <section id="marketplace" class="marketplace-section section-padding">
+        <div class="container">
+            <h2 class="section-title text-center">Marketplace</h2>
+            <div class="marketplace-tabs mt-4">
+                <button class="tab-btn active" id="tab-gov">Government Shops</button>
+                <button class="tab-btn" id="tab-private">Private Buyers/Shops</button>
+            </div>
+
+            <div id="gov-shops-content" class="marketplace-content active mt-4">
+                <div class="shop-grid">
+                    <!-- Gov Shop 1 -->
+                    <div class="shop-card gov-card card">
+                        <span class="badge gov-badge">Govt Verified</span>
+                        <h3>APMC Mandi, Pune</h3>
+                        <p class="location">📍 Pune, Maharashtra</p>
+                        <p class="contact">📞 1800-120-XXXX</p>
+                        <div class="crops-tags">
+                            <span class="tag">Wheat</span>
+                            <span class="tag">Jowar</span>
+                            <span class="tag">Sugarcane</span>
+                        </div>
+                        <div class="shop-actions mt-3">
+                            <button class="btn btn-primary btn-sm w-full">Trade Here</button>
+                        </div>
+                    </div>
+                     <!-- Gov Shop 2 -->
+                     <div class="shop-card gov-card card">
+                        <span class="badge gov-badge">Govt Verified</span>
+                        <h3>Ludhiana Grain Market</h3>
+                        <p class="location">📍 Ludhiana, Punjab</p>
+                        <p class="contact">📞 1800-130-XXXX</p>
+                        <div class="crops-tags">
+                            <span class="tag">Wheat</span>
+                            <span class="tag">Rice</span>
+                        </div>
+                        <div class="shop-actions mt-3">
+                            <button class="btn btn-primary btn-sm w-full">Trade Here</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="private-shops-content" class="marketplace-content hidden mt-4">
+                <div class="shop-grid">
+                    <!-- Private Shop 1 -->
+                    <div class="shop-card private-card card">
+                        <div class="rating">⭐⭐⭐⭐⭐ 4.8</div>
+                        <h3>Kisan Traders</h3>
+                        <p class="location">📍 Hubli, Karnataka</p>
+                        <p class="contact">📞 +91 98765XXXXX</p>
+                        <div class="crops-tags">
+                            <span class="tag">Cotton</span>
+                            <span class="tag">Maize</span>
+                        </div>
+                        <div class="shop-actions mt-3">
+                            <button class="btn btn-secondary btn-sm w-full">Contact Buyer</button>
+                        </div>
+                    </div>
+                    <!-- Private Shop 2 -->
+                    <div class="shop-card private-card card">
+                        <div class="rating">⭐⭐⭐⭐ 4.2</div>
+                        <h3>Green Earth Produce</h3>
+                        <p class="location">📍 Nashik, Maharashtra</p>
+                        <p class="contact">📞 +91 87654XXXXX</p>
+                        <div class="crops-tags">
+                            <span class="tag">Pulses</span>
+                            <span class="tag">Wheat</span>
+                        </div>
+                        <div class="shop-actions mt-3">
+                            <button class="btn btn-secondary btn-sm w-full">Contact Buyer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbot Section -->
+    <section id="chatbot" class="chatbot-section section-padding bg-light">
+        <div class="container text-center">
+            <h2 class="section-title">Chat with our Assistant</h2>
+            <p class="mt-2">Have questions about crop prices or market trends? Ask our AI assistant below!</p>
+            <div class="iframe-container mt-4" style="border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #ddd;">
+                <iframe
+                    src="https://www.chatbase.co/chatbot-iframe/_3sm00tGsFbFIUXTEZ332"
+                    width="100%"
+                    style="height: 100%; min-height: 700px;"
+                    frameborder="0"
+                ></iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container text-center">
+            <h2><em>AgroPrice Connect</em></h2>
+            <p>Empowering Farmers everywhere</p>
+            <div class="footer-links mt-3">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Contact Support</a>
+            </div>
+            <p class="copyright mt-3">&copy; 2026 AgroPrice Connect. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        window.embeddedChatbotConfig = {
+            chatbotId: "_3sm00tGsFbFIUXTEZ332",
+            domain: "www.chatbase.co"
+        }
+    </script>
+    <script
+        src="https://www.chatbase.co/embed.min.js"
+        chatbotId="_3sm00tGsFbFIUXTEZ332"
+        domain="www.chatbase.co"
+        defer>
+    </script>
+</body>
+</html>
